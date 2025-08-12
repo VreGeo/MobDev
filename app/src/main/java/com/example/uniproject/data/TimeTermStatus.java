@@ -1,0 +1,3 @@
+package com.example.uniproject.data;
+
+public enum TimeTermStatus {BEFORE_BREAKFAST, AT_BREAKFAST, AFTER_BREAKFAST, BEFORE_LUNCH, AT_LUNCH, AFTER_LUNCH, BEFORE_DINNER, AT_DINNER, AFTER_DINNER }

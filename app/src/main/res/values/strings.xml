@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">UniProject</string>
+    <string name="row_subtitle_format">timeTermId: %1$d</string>
+</resources>
