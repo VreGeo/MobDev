@@ -27,4 +27,9 @@ public class RxRepository {
     public int deleteByIdSync(int id) {
         return db.drugDao().deleteById(id);
     }
+
+    public LiveData<PrescriptionDrugEntity> observeDrug(int id) { return db.drugDao().observeById(id); }
+    public int markReceivedTodaySync(int id, String today) { return db.drugDao().markReceivedToday(id, today); }
+    public int recomputeIsActiveSync(String today){ return db.drugDao().recomputeIsActive(today); }
+    public int resetReceivedTodaySync(){ return db.drugDao().resetReceivedToday(); }
 }

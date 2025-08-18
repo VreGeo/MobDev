@@ -16,6 +16,10 @@ public class RxViewModel extends AndroidViewModel {
         repo = new RxRepository(AppDb.get(app));
         timeTerms = repo.observeTimeTerms();
         LiveData<List<PrescriptionDrugEntity>> all = repo.observeAllDrugs();
+        AppDb.io().execute(() -> {
+            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            repo.recomputeIsActiveSync(today);
+        });
         activeDrugs.addSource(all, list -> recompute(list, timeTerms.getValue()));
         activeDrugs.addSource(timeTerms, terms -> recompute(all.getValue(), terms));
     }
@@ -44,13 +48,27 @@ public class RxViewModel extends AndroidViewModel {
         )));
     }
 
-    public void deleteByUid(int uid, java.util.function.IntConsumer onResult) {
-        AppDb.io().execute(() -> { int rows = repo.deleteByIdSync(uid); if (onResult != null) onResult.accept(rows); });
+    public interface IntCallback { void accept(int v); }
+
+    public void deleteByUid(int uid, IntCallback onResult) {
+        AppDb.io().execute(() -> {
+            int rows = repo.deleteByIdSync(uid);
+            if (onResult != null) onResult.accept(rows);
+        });
     }
 
     private static String trim(String s) { return (s == null || s.trim().isEmpty()) ? null : s.trim(); }
     private static String isoToday() {
         java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
         return f.format(new java.util.Date());
+    }
+    public LiveData<PrescriptionDrugEntity> drug(int uid){ return repo.observeDrug(uid); }
+
+    public void receivedToday(int uid, java.util.function.IntConsumer onResult){
+        AppDb.io().execute(() -> {
+            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            int rows = repo.markReceivedTodaySync(uid, today);
+            if(onResult!=null) onResult.accept(rows);
+        });
     }
 }
