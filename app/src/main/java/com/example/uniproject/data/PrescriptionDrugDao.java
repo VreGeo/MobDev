@@ -21,4 +21,16 @@ public interface PrescriptionDrugDao {
 
     @Query("SELECT * FROM prescription_drug WHERE uid = :id")
     PrescriptionDrugEntity getByIdSync(int id);
+
+    @Query("SELECT * FROM prescription_drug WHERE uid = :id")
+    LiveData<PrescriptionDrugEntity> observeById(int id);
+
+    @Query("UPDATE prescription_drug SET last_date_received = :today, has_received_today = 1 WHERE uid = :id")
+    int markReceivedToday(int id, String today);
+
+    @Query("UPDATE prescription_drug SET is_active = CASE WHEN start_date <= :today AND end_date >= :today THEN 1 ELSE 0 END")
+    int recomputeIsActive(String today);
+
+    @Query("UPDATE prescription_drug SET has_received_today = 0")
+    int resetReceivedToday();
 }
