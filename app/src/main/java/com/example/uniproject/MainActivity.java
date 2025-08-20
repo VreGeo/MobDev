@@ -5,12 +5,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.Toast;
+
+import java.util.Collections;
+import java.util.List;
+import com.example.uniproject.data.PrescriptionDrugEntity;
 import com.example.uniproject.ui.RxViewModel;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
 import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
-
 public class MainActivity extends AppCompatActivity {
     private RxViewModel vm;
 
@@ -25,14 +31,19 @@ public class MainActivity extends AppCompatActivity {
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(adapter);
         vm.activeDrugs.observe(this, adapter::submitList);
-
         FloatingActionButton fabAdd = findViewById(R.id.fab_add);
         FloatingActionButton fabDelete = findViewById(R.id.fab_delete);
-        fabAdd.setOnClickListener(v -> AddDrugDialog.show(this, vm));
+
+
+        fabAdd.setOnClickListener(v -> {
+            AddDrugDialog.show(this, vm);
+        });
+
         fabDelete.setOnClickListener(v -> showDeleteDialog());
     }
 
-    private void showDeleteDialog() { /* όπως το έχεις τώρα που δουλεύει */ }
+    private void showDeleteDialog() { }
+
     private static long minutesUntilNext(int hh, int mm){
         Calendar now = Calendar.getInstance();
         Calendar next = (Calendar) now.clone();
@@ -44,21 +55,40 @@ public class MainActivity extends AppCompatActivity {
         long diffMs = next.getTimeInMillis() - now.getTimeInMillis();
         return TimeUnit.MILLISECONDS.toMinutes(diffMs);
     }
-    @Override public boolean onCreateOptionsMenu(android.view.Menu menu){
+
+    @Override public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.main_actions, menu);
         return true;
     }
 
-    @Override public boolean onOptionsItemSelected(android.view.MenuItem item){
+    @Override public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        java.util.List<com.example.uniproject.data.PrescriptionDrugEntity> list =
-                vm.activeDrugs.getValue()==null ? java.util.Collections.emptyList() : vm.activeDrugs.getValue();
+        List<PrescriptionDrugEntity> list =
+                vm.activeDrugs.getValue() == null ? Collections.emptyList() : vm.activeDrugs.getValue();
+
+        if (list.isEmpty()) {
+            toast("Nothing to export");
+            return true;
+        }
+
         try {
-            if (id == R.id.action_export_txt) { ExportUtils.exportTxt(this, list); toast("Saved TXT to Downloads"); return true; }
-            if (id == R.id.action_export_html){ ExportUtils.exportHtml(this, list); toast("Saved HTML to Downloads"); return true; }
-        } catch (Exception e) { toast("Export failed: " + e.getMessage()); }
+            if (id == R.id.action_export_txt) {
+                ExportUtils.exportTxt(this, list);
+                toast("Saved TXT to Downloads");
+                return true;
+            }
+            if (id == R.id.action_export_html) {
+                ExportUtils.exportHtml(this, list);
+                toast("Saved HTML to Downloads");
+                return true;
+            }
+        } catch (Exception e) {
+            toast("Export failed: " + e.getMessage());
+        }
         return super.onOptionsItemSelected(item);
     }
 
-    private void toast(String m){ android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_SHORT).show(); }
+    private void toast(String m) {
+        Toast.makeText(this, m, Toast.LENGTH_SHORT).show();
+    }
 }

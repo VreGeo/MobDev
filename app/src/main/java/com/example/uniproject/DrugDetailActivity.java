@@ -32,26 +32,38 @@ public class DrugDetailActivity extends AppCompatActivity {
         Button bRecv=findViewById(R.id.btnReceivedToday);
         Button bMaps=findViewById(R.id.btnOpenMaps);
 
-        vm.drug(uid).observe(this, d -> {
-            if(d==null) return;
-            tTitle.setText("#"+d.uid+" · "+d.shortName);
+        vm.drug(uid).observe(this, d -> { if(d==null) return;
+            tTitle.setText(d.shortName == null ? "Medication details" : d.shortName + " details");
+            ((TextView) findViewById(R.id.txtUid)).setText(String.valueOf(d.uid));
+            ((TextView) findViewById(R.id.txtMedName)).setText(d.shortName == null ? "-" : d.shortName);
             tDesc.setText(d.description==null? "-" : d.description);
             tDates.setText(d.startDate+" → "+d.endDate);
             tTime.setText("timeTermId: "+d.timeTermId);
             tDoc.setText(d.doctorName==null? "-" : d.doctorName);
             tLoc.setText(d.doctorLocation==null? "-" : d.doctorLocation);
             tLast.setText(d.lastDateReceived==null? "-" : d.lastDateReceived);
-            tToday.setText(d.hasReceivedToday? "Ναι" : "Όχι");
+            tToday.setText(d.hasReceivedToday? "Yes" : "No");
             bMaps.setEnabled(d.doctorLocation!=null && !d.doctorLocation.trim().isEmpty());
-            bMaps.setOnClickListener(v -> openMaps(d.doctorLocation));
-        });
+            bMaps.setOnClickListener(v -> openMaps(d.doctorLocation)); });
 
         bRecv.setOnClickListener(v ->
                 vm.receivedToday(uid, rows ->
-                        runOnUiThread(() -> Toast.makeText(this,"Ενημερώθηκαν: "+rows,Toast.LENGTH_SHORT).show()))
+                        runOnUiThread(() -> Toast.makeText(this,"Updated successfully: "+rows,Toast.LENGTH_SHORT).show()))
         );
+        Button btnHome = findViewById(R.id.btnHome);
+        btnHome.setOnClickListener(v -> {
+            Intent i = new Intent(DrugDetailActivity.this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            finish();
+        });
     }
 
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
     private void openMaps(String address){
         Uri uri = Uri.parse("geo:0,0?q="+Uri.encode(address));
         Intent i = new Intent(Intent.ACTION_VIEW, uri);

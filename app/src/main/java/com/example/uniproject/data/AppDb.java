@@ -1,6 +1,7 @@
 package com.example.uniproject.data;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.room.Database;
@@ -16,7 +17,7 @@ import java.util.concurrent.Executors;
 
 @Database(
         entities = {PrescriptionDrugEntity.class, TimeTermEntity.class},
-        version = 1,
+        version = 3,
         exportSchema = true
 )
 @TypeConverters()
@@ -32,18 +33,23 @@ public abstract class AppDb extends RoomDatabase {
         if (INSTANCE == null) {
             synchronized (AppDb.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = Room.databaseBuilder(
-                                    context.getApplicationContext(),
-                                    AppDb.class,
-                                    "rx.db"
-                            )
+                    INSTANCE = Room.databaseBuilder(context.getApplicationContext(), AppDb.class, "rx.db")
+                            .fallbackToDestructiveMigration()
                             .addCallback(new Callback() {
-                                @Override
-                                public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                                @Override public void onCreate(@NonNull SupportSQLiteDatabase db) {
                                     super.onCreate(db);
                                     DB_EXECUTOR.execute(() -> {
                                         AppDb appDb = get(context.getApplicationContext());
                                         appDb.timeTermDao().insertAll(defaultTimeTerms());
+                                    });
+                                }
+                                @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
+                                    super.onOpen(db);
+                                    DB_EXECUTOR.execute(() -> {
+                                        AppDb appDb = get(context.getApplicationContext());
+                                        if (appDb.timeTermDao().countSync() == 0) {
+                                            appDb.timeTermDao().insertAll(defaultTimeTerms());
+                                        }
                                     });
                                 }
                             })

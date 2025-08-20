@@ -1,23 +1,111 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:orientation="vertical" android:padding="16dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-        <TextView android:id="@+id/txtTitle" android:textStyle="bold" android:textSize="20sp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtDesc"   android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtDates"  android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtTimeTerm" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtDoctor" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtDoctorLoc" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtLast"  android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:id="@+id/txtToday" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-        <Button android:id="@+id/btnReceivedToday" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Έλαβα σήμερα"/>
+        <!-- Title -->
+        <TextView
+            android:id="@+id/txtTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/medication_details"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:background="@color/titleBg"
+            android:textColor="@android:color/white"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp"/>
 
-        <Button android:id="@+id/btnOpenMaps" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Άνοιγμα στον Χάρτη"/>
+        <!-- ID -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_id"/>
+        <TextView android:id="@+id/txtUid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Medication -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_med_name"/>
+        <TextView android:id="@+id/txtMedName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Description -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_desc"/>
+        <TextView android:id="@+id/txtDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Dates -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_dates"/>
+        <TextView android:id="@+id/txtDates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Schedule -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_term"/>
+        <TextView android:id="@+id/txtTimeTerm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Doctor -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_doctor"/>
+        <TextView android:id="@+id/txtDoctor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Location -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_location"/>
+        <TextView android:id="@+id/txtDoctorLoc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Last received -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_last"/>
+        <TextView android:id="@+id/txtLast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Received today -->
+        <TextView style="@style/LabelCell" android:text="@string/lbl_today"/>
+        <TextView android:id="@+id/txtToday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- Actions -->
+        <Button
+            android:id="@+id/btnReceivedToday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_received_today"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/btnOpenMaps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_open_map"/>
+
+        <Button
+            android:id="@+id/btnHome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_back_home"
+            android:background="@drawable/bg_note"
+            android:layout_marginTop="8dp"/>
     </LinearLayout>
 </ScrollView>

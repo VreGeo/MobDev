@@ -1,8 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.UniProject" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/mint</item>
+        <item name="colorPrimaryVariant">@color/iris_blue</item>
+        <item name="colorSecondary">@color/dark_teal</item>
     </style>
 
     <style name="Theme.UniProject" parent="Base.Theme.UniProject" />
