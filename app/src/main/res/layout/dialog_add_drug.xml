@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
 
     <LinearLayout
         android:orientation="vertical"
@@ -9,49 +10,63 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
+        <!-- Short Name -->
         <EditText
             android:id="@+id/inputShortName"
-            android:hint="Short Name"
+            android:hint="@string/txt_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <!-- Description -->
         <EditText
             android:id="@+id/inputDescription"
-            android:hint="Description"
+            android:hint="@string/lbl_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <!-- Start Date -->
         <Button
             android:id="@+id/btnPickStart"
-            android:text="Ημ/νία Έναρξης"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="@string/start_date"/>
         <TextView
             android:id="@+id/txtStart"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"/>
 
+        <!-- End Date -->
         <Button
             android:id="@+id/btnPickEnd"
-            android:text="Ημ/νία Λήξης"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="@string/end_date"/>
         <TextView
             android:id="@+id/txtEnd"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"/>
 
+        <!-- Time Term Spinner -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/lbl_term"
+            android:paddingTop="8dp"/>
         <Spinner
             android:id="@+id/spinnerTimeTerm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <!-- Doctor -->
         <EditText
             android:id="@+id/inputDoctorName"
-            android:hint="Doctor Name"
+            android:hint="@string/txt_doc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <!-- Doctor Location -->
         <EditText
             android:id="@+id/inputDoctorLocation"
             android:hint="Doctor Location"

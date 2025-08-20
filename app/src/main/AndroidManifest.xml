@@ -10,17 +10,23 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.UniProject">
-        <activity android:name=".DrugDetailActivity"/>
-        <activity android:name=".MainActivity"
+
+        <provider
+            android:name=".RxProvider"
+            android:authorities="com.example.uniproject.provider"
+            android:exported="true" />
+
+        <activity
+            android:name=".DrugDetailActivity"
+            android:parentActivityName=".MainActivity"/>
+
+        <activity
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <provider
-                android:name=".RxProvider"
-                android:authorities="com.example.uniproject.provider"
-                android:exported="true" />
         </activity>
     </application>
 

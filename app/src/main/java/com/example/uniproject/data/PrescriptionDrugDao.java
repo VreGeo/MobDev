@@ -9,9 +9,8 @@ import java.util.List;
 
 @Dao
 public interface PrescriptionDrugDao {
-
     @Insert
-    long insert(PrescriptionDrugEntity drug);
+    long insert(PrescriptionDrugEntity entity);
 
     @Query("DELETE FROM prescription_drug WHERE uid = :id")
     int deleteById(int id);

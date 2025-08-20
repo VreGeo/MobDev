@@ -46,7 +46,7 @@ public class PrescriptionDrugEntity {
     public String doctorLocation;
 
     @ColumnInfo(name = "is_active")
-    public boolean isActive; // ενημερώνεται στο background
+    public boolean isActive;
 
     @ColumnInfo(name = "last_date_received")
     @Nullable
