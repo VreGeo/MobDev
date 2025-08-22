@@ -20,5 +20,8 @@
     <string name="start_date">Start Date</string>
     <string name="end_date">End Date</string>
     <string name="txt_doc">Doctors Name</string>
-
+    <string name="lbl_del">Remove Medication</string>
+    <string name="txt_id">Enter ID here</string>
+    <string name="btn_del">Delete Permanently</string>
+    <string name="cancel">Cancel</string>
 </resources>

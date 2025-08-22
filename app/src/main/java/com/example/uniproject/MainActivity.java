@@ -5,9 +5,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import android.util.Log;
+import android.view.View;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+import android.widget.Button;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Collections;
@@ -42,7 +46,34 @@ public class MainActivity extends AppCompatActivity {
         fabDelete.setOnClickListener(v -> showDeleteDialog());
     }
 
-    private void showDeleteDialog() { }
+    private void showDeleteDialog() {
+        View root = getLayoutInflater().inflate(R.layout.dialog_delete_drug, null, false);
+
+        EditText inputUid = root.findViewById(R.id.inputUid);
+        Button btnDelete  = root.findViewById(R.id.btnDelete);
+        TextView btnCancel = root.findViewById(R.id.btnCancel);
+
+        AlertDialog dlg = new AlertDialog.Builder(this)
+                .setView(root)
+                .setCancelable(true)
+                .create();
+
+        btnDelete.setOnClickListener(v -> {
+            String s = inputUid.getText() == null ? "" : inputUid.getText().toString().trim();
+            if (s.isEmpty()) { toast("Enter an ID"); return; }
+            int id;
+            try { id = Integer.parseInt(s); }
+            catch (NumberFormatException e) { toast("Invalid ID"); return; }
+
+            vm.deleteByUid(id, rows -> runOnUiThread(() -> {
+                toast(rows > 0 ? "Deleted (" + rows + ")" : "ID not found");
+                dlg.dismiss();
+            }));
+        });
+
+        btnCancel.setOnClickListener(v -> dlg.dismiss());
+        dlg.show();
+    }
 
     private static long minutesUntilNext(int hh, int mm){
         Calendar now = Calendar.getInstance();
