@@ -24,4 +24,5 @@
     <string name="txt_id">Enter ID here</string>
     <string name="btn_del">Delete Permanently</string>
     <string name="cancel">Cancel</string>
+    <string name="export">Export Meds</string>
 </resources>

@@ -13,7 +13,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import android.net.Uri;
 import java.util.Collections;
 import java.util.List;
 import com.example.uniproject.data.PrescriptionDrugEntity;
@@ -44,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         fabDelete.setOnClickListener(v -> showDeleteDialog());
+        findViewById(R.id.btn_export).setOnClickListener(v -> showExportDialog());
     }
 
     private void showDeleteDialog() {
@@ -87,36 +88,26 @@ public class MainActivity extends AppCompatActivity {
         return TimeUnit.MILLISECONDS.toMinutes(diffMs);
     }
 
-    @Override public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main_actions, menu);
-        return true;
-    }
+    private void showExportDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Export active medications")
+                .setItems(new CharSequence[]{"Export TXT","Export HTML"}, (d, which) -> {
+                    try {
+                        java.util.List<com.example.uniproject.data.PrescriptionDrugEntity> list =
+                                vm.activeDrugs.getValue() == null ? java.util.Collections.emptyList() : vm.activeDrugs.getValue();
+                        if (list.isEmpty()) { toast("Nothing to export"); return; }
 
-    @Override public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        List<PrescriptionDrugEntity> list =
-                vm.activeDrugs.getValue() == null ? Collections.emptyList() : vm.activeDrugs.getValue();
+                        Uri uri;
+                        if (which == 0) uri = ExportUtils.exportTxt(this, list);
+                        else            uri = ExportUtils.exportHtml(this, list);
 
-        if (list.isEmpty()) {
-            toast("Nothing to export");
-            return true;
-        }
-
-        try {
-            if (id == R.id.action_export_txt) {
-                ExportUtils.exportTxt(this, list);
-                toast("Saved TXT to Downloads");
-                return true;
-            }
-            if (id == R.id.action_export_html) {
-                ExportUtils.exportHtml(this, list);
-                toast("Saved HTML to Downloads");
-                return true;
-            }
-        } catch (Exception e) {
-            toast("Export failed: " + e.getMessage());
-        }
-        return super.onOptionsItemSelected(item);
+                        toast("Saved to Downloads");
+                    } catch (Exception e) {
+                        toast("Export failed: " + e.getMessage());
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void toast(String m) {
