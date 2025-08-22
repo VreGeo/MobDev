@@ -44,15 +44,36 @@
             android:textSize="25sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/txtHint"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/white"
-            android:background="@drawable/bg_note"
-            android:padding="10dp"
-            android:text="Tap on a medication to view details"
-            android:textSize="10sp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp">
+
+            <!-- Το κείμενο -->
+            <TextView
+                android:id="@+id/txtHint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@android:color/white"
+                android:background="@drawable/bg_note"
+                android:padding="10dp"
+                android:text="Tap on a medication to view details"
+                android:textSize="10sp" />
+
+            <!-- Το κουμπί export -->
+            <ImageButton
+                android:id="@+id/btn_export"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/export"
+                app:srcCompat="@drawable/rounded_arrow_circle_down_24" />
+        </LinearLayout>
+
     </LinearLayout>
 
     <!-- Add -->
