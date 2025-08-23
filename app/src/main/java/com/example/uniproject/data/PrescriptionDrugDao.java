@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import java.util.List;
 
@@ -32,4 +33,10 @@ public interface PrescriptionDrugDao {
 
     @Query("UPDATE prescription_drug SET has_received_today = 0")
     int resetReceivedToday();
+
+    @Query("SELECT * FROM prescription_drug")
+    List<PrescriptionDrugEntity> getAllSync();
+
+    @Update
+    void update(List<PrescriptionDrugEntity> drugs);
 }
