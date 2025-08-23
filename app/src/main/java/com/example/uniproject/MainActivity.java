@@ -9,25 +9,27 @@ import android.view.View;
 import android.widget.EditText;
 import androidx.appcompat.app.AlertDialog;
 import android.widget.Button;
-import android.view.Menu;
-import android.view.MenuItem;
+
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+import java.util.concurrent.TimeUnit;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.net.Uri;
-import java.util.Collections;
-import java.util.List;
-import com.example.uniproject.data.PrescriptionDrugEntity;
 import com.example.uniproject.ui.RxViewModel;
+import com.example.uniproject.work.RxPeriodicWorker;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.Calendar;
-import java.util.concurrent.TimeUnit;
 public class MainActivity extends AppCompatActivity {
     private RxViewModel vm;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+        PeriodicWorkRequest workRequest =
+                new PeriodicWorkRequest.Builder(RxPeriodicWorker.class, 1, TimeUnit.HOURS)
+                        .build();
         vm = new ViewModelProvider(this).get(RxViewModel.class);
 
         RecyclerView recycler = findViewById(R.id.recycler);
@@ -38,6 +40,11 @@ public class MainActivity extends AppCompatActivity {
         FloatingActionButton fabAdd = findViewById(R.id.fab_add);
         FloatingActionButton fabDelete = findViewById(R.id.fab_delete);
 
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "rx_periodic_worker",
+                ExistingPeriodicWorkPolicy.KEEP, // Δεν το ξαναβάζει αν υπάρχει ήδη
+                workRequest
+        );
 
         fabAdd.setOnClickListener(v -> {
             AddDrugDialog.show(this, vm);
