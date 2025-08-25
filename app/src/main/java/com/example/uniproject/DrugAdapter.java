@@ -48,12 +48,12 @@ class DrugAdapter extends ListAdapter<PrescriptionDrugEntity, DrugAdapter.DrugVH
 
         void bind(PrescriptionDrugEntity item) {
             idPill.setText("ID: " + item.uid);
-            title.setText(item.shortName == null || item.shortName.isEmpty() ? "Medication Name" : item.shortName);
-            pillSchedule.setText(TimeTermLabels.name(item.timeTermId));
-            dates.setText(item.startDate + " \u2192 " + item.endDate);
+            title.setText(item.short_name == null || item.short_name.isEmpty() ? "Medication Name" : item.short_name);
+            pillSchedule.setText(TimeTermLabels.name(item.time_term_id));
+            dates.setText(item.start_date + " \u2192 " + item.end_date);
 
             if (subtitle != null) {
-                subtitle.setText(item.doctorName == null ? "" : item.doctorName);
+                subtitle.setText(item.doctor_name == null ? "" : item.doctor_name);
             }
 
             itemView.setOnClickListener(v -> {
@@ -72,16 +72,16 @@ class DrugAdapter extends ListAdapter<PrescriptionDrugEntity, DrugAdapter.DrugVH
                 }
                 @Override public boolean areContentsTheSame(@NonNull PrescriptionDrugEntity o, @NonNull PrescriptionDrugEntity n) {
                     return o.uid == n.uid &&
-                            Objects.equals(o.shortName, n.shortName) &&
+                            Objects.equals(o.short_name, n.short_name) &&
                             Objects.equals(o.description, n.description) &&
-                            Objects.equals(o.startDate, n.startDate) &&
-                            Objects.equals(o.endDate, n.endDate) &&
-                            o.timeTermId == n.timeTermId &&
-                            Objects.equals(o.doctorName, n.doctorName) &&
-                            Objects.equals(o.doctorLocation, n.doctorLocation) &&
-                            o.isActive == n.isActive &&
-                            Objects.equals(o.lastDateReceived, n.lastDateReceived) &&
-                            o.hasReceivedToday == n.hasReceivedToday;
+                            Objects.equals(o.start_date, n.start_date) &&
+                            Objects.equals(o.end_date, n.end_date) &&
+                            o.time_term_id == n.time_term_id &&
+                            Objects.equals(o.doctor_name, n.doctor_name) &&
+                            Objects.equals(o.doctor_location, n.doctor_location) &&
+                            o.is_active == n.is_active &&
+                            Objects.equals(o.last_date_received, n.last_date_received) &&
+                            o.has_received_today == n.has_received_today;
                 }
             };
 }

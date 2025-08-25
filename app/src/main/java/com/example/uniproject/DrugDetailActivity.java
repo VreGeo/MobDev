@@ -33,18 +33,18 @@ public class DrugDetailActivity extends AppCompatActivity {
         Button bMaps=findViewById(R.id.btnOpenMaps);
 
         vm.drug(uid).observe(this, d -> { if(d==null) return;
-            tTitle.setText(d.shortName == null ? "Medication details" : d.shortName + " details");
+            tTitle.setText(d.short_name == null ? "Medication details" : d.short_name + " details");
             ((TextView) findViewById(R.id.txtUid)).setText(String.valueOf(d.uid));
-            ((TextView) findViewById(R.id.txtMedName)).setText(d.shortName == null ? "-" : d.shortName);
+            ((TextView) findViewById(R.id.txtMedName)).setText(d.short_name == null ? "-" : d.short_name);
             tDesc.setText(d.description==null? "-" : d.description);
-            tDates.setText(d.startDate+" → "+d.endDate);
-            tTime.setText("timeTermId: "+d.timeTermId);
-            tDoc.setText(d.doctorName==null? "-" : d.doctorName);
-            tLoc.setText(d.doctorLocation==null? "-" : d.doctorLocation);
-            tLast.setText(d.lastDateReceived==null? "-" : d.lastDateReceived);
-            tToday.setText(d.hasReceivedToday? "Yes" : "No");
-            bMaps.setEnabled(d.doctorLocation!=null && !d.doctorLocation.trim().isEmpty());
-            bMaps.setOnClickListener(v -> openMaps(d.doctorLocation)); });
+            tDates.setText(d.start_date+" → "+d.end_date);
+            tTime.setText("time_term_id: "+d.time_term_id);
+            tDoc.setText(d.doctor_name==null? "-" : d.doctor_name);
+            tLoc.setText(d.doctor_location==null? "-" : d.doctor_location);
+            tLast.setText(d.last_date_received==null? "-" : d.last_date_received);
+            tToday.setText(d.has_received_today? "Yes" : "No");
+            bMaps.setEnabled(d.doctor_location!=null && !d.doctor_location.trim().isEmpty());
+            bMaps.setOnClickListener(v -> openMaps(d.doctor_location)); });
 
         bRecv.setOnClickListener(v ->
                 vm.receivedToday(uid, rows ->

@@ -1,5 +1,7 @@
 package com.example.uniproject;
 
+import android.content.ContentValues;
+import android.database.Cursor;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -52,6 +54,60 @@ public class MainActivity extends AppCompatActivity {
 
         fabDelete.setOnClickListener(v -> showDeleteDialog());
         findViewById(R.id.btn_export).setOnClickListener(v -> showExportDialog());
+        Button btnTestProvider = findViewById(R.id.btn_test_provider);
+        btnTestProvider.setOnClickListener(v -> {
+            try {
+                testContentProviderCRUD();
+            } catch (Exception e) {
+                Toast.makeText(this, "ERR: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                e.printStackTrace();
+            }
+        });
+    }
+
+    private void testContentProviderCRUD() {
+        // 1. Insert ένα test φάρμακο
+        ContentValues values = new ContentValues();
+        values.put("short_name", "TestMed");
+        values.put("description", "Test description");
+        values.put("start_date", "2025-01-01");
+        values.put("end_date", "2025-12-31");
+        values.put("time_term_id", 7);
+        values.put("doctor_name", "Dr. Test");
+        values.put("doctor_location", "Athens");
+        values.put("is_active", true);
+        values.put("has_received_today", false);
+
+        Uri insertedUri = getContentResolver().insert(RxProvider.CONTENT_URI, values);
+        toast("Inserted: " + insertedUri);
+
+        // 2. Query όλα τα φάρμακα
+        Cursor cursor = getContentResolver().query(RxProvider.CONTENT_URI, null, null, null, null);
+        if (cursor != null && cursor.moveToFirst()) {
+            StringBuilder sb = new StringBuilder();
+            do {
+                int uid = cursor.getInt(cursor.getColumnIndexOrThrow("uid"));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow("short_name"));
+                sb.append("[").append(uid).append("] ").append(name).append(" | ");
+            } while (cursor.moveToNext());
+            toast("All: " + sb);
+            cursor.moveToFirst();
+
+            // 3. Update το πρώτο (αν υπάρχει)
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow("uid"));
+            ContentValues updateVals = new ContentValues();
+            updateVals.put("description", "Updated!");
+            Uri itemUri = Uri.withAppendedPath(RxProvider.CONTENT_URI, String.valueOf(id));
+            int updated = getContentResolver().update(itemUri, updateVals, null, null);
+            toast("Updated rows: " + updated);
+
+            // 4. Delete το πρώτο (αν υπάρχει)
+            int deleted = getContentResolver().delete(itemUri, null, null);
+            toast("Deleted rows: " + deleted);
+        } else {
+            toast("No rows in provider");
+        }
+        if (cursor != null) cursor.close();
     }
 
     private void showDeleteDialog() {

@@ -30,19 +30,33 @@
             android:padding="10dp"/>
 
         <!-- Section title bar -->
-
-
-        <!-- Small helper line -->
-        <TextView
-            android:id="@+id/txtWelcome"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:paddingBottom="8dp"
-            android:text="Medication list"
-            android:textColor="@color/river"
-            android:textSize="25sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp">
+            <!-- Small helper line -->
+            <TextView
+                android:id="@+id/txtWelcome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="10dp"
+                android:paddingBottom="8dp"
+                android:text="Medication list"
+                android:textColor="@color/river"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_test_provider"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginStart="21dp"
+                android:text="Content Provider" />
+        </LinearLayout>
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -57,12 +71,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@android:color/white"
                 android:background="@drawable/bg_note"
                 android:padding="10dp"
                 android:text="Tap on a medication to view details"
-                android:textSize="10sp" />
-
+                android:textColor="@android:color/white"
+                android:textAlignment="center"
+                android:textSize="17sp" />
             <!-- Το κουμπί export -->
             <ImageButton
                 android:id="@+id/btn_export"

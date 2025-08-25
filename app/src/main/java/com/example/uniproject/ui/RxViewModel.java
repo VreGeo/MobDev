@@ -20,7 +20,7 @@ public class RxViewModel extends AndroidViewModel {
         // recompute active drugs for today
         AppDb.io().execute(() -> {
             String today = isoToday();
-            repo.recomputeIsActiveSync(today);
+            repo.recomputeis_activeSync(today);
         });
 
         activeDrugs.addSource(all, list -> recompute(list, timeTerms.getValue()));
@@ -39,28 +39,28 @@ public class RxViewModel extends AndroidViewModel {
 
         List<PrescriptionDrugEntity> out = new ArrayList<>();
         for (PrescriptionDrugEntity d : drugs) {
-            boolean inRange = d.startDate.compareTo(today) <= 0 && d.endDate.compareTo(today) >= 0;
+            boolean inRange = d.start_date.compareTo(today) <= 0 && d.end_date.compareTo(today) >= 0;
             if (inRange) out.add(d);
         }
-        out.sort(Comparator.comparingInt(a -> order.getOrDefault(a.timeTermId, Integer.MAX_VALUE)));
+        out.sort(Comparator.comparingInt(a -> order.getOrDefault(a.time_term_id, Integer.MAX_VALUE)));
         activeDrugs.setValue(out);
     }
 
-    public void addDrug(String shortName, String description, String startIso, String endIso,
-                        int timeTermId, String doctorName, String doctorLocation) {
-        if (shortName == null || shortName.trim().isEmpty()) throw new IllegalArgumentException("Short name required");
+    public void addDrug(String short_name, String description, String startIso, String endIso,
+                        int time_term_id, String doctor_name, String doctor_location) {
+        if (short_name == null || short_name.trim().isEmpty()) throw new IllegalArgumentException("Short name required");
         if (endIso.compareTo(startIso) < 0) throw new IllegalArgumentException("End date must be after start date");
 
         AppDb.io().execute(() -> {
             try {
                 repo.addSync(new PrescriptionDrugEntity(
-                        shortName.trim(),
+                        short_name.trim(),
                         trim(description),
                         startIso,
                         endIso,
-                        timeTermId,
-                        trim(doctorName),
-                        trim(doctorLocation)
+                        time_term_id,
+                        trim(doctor_name),
+                        trim(doctor_location)
                 ));
             } catch (Exception e) {
                 android.util.Log.e("RxViewModel", "Insert failed", e);
