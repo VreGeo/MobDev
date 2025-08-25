@@ -35,14 +35,14 @@ public final class ExportUtils {
         StringBuilder sb = new StringBuilder();
         sb.append("Active Prescription Drugs (").append(nowStamp()).append(")\n\n");
         for (PrescriptionDrugEntity d : items) {
-            sb.append("#").append(d.uid).append(" · ").append(nz(d.shortName)).append("\n");
+            sb.append("#").append(d.uid).append(" · ").append(nz(d.short_name)).append("\n");
             sb.append("  Description : ").append(nz(d.description)).append("\n");
-            sb.append("  Dates       : ").append(nz(d.startDate)).append(" → ").append(nz(d.endDate)).append("\n");
-            sb.append("  Time term   : ").append(TimeTermLabels.name(d.timeTermId)).append("\n");
-            sb.append("  Doctor      : ").append(nz(d.doctorName)).append("\n");
-            sb.append("  Location    : ").append(nz(d.doctorLocation)).append("\n");
-            sb.append("  Last taken  : ").append(nz(d.lastDateReceived)).append("\n");
-            sb.append("  Today?      : ").append(d.hasReceivedToday ? "Yes" : "No").append("\n");
+            sb.append("  Dates       : ").append(nz(d.start_date)).append(" → ").append(nz(d.end_date)).append("\n");
+            sb.append("  Time term   : ").append(TimeTermLabels.name(d.time_term_id)).append("\n");
+            sb.append("  Doctor      : ").append(nz(d.doctor_name)).append("\n");
+            sb.append("  Location    : ").append(nz(d.doctor_location)).append("\n");
+            sb.append("  Last taken  : ").append(nz(d.last_date_received)).append("\n");
+            sb.append("  Today?      : ").append(d.has_received_today ? "Yes" : "No").append("\n");
             sb.append("\n");
         }
         return sb.toString();
@@ -60,16 +60,16 @@ public final class ExportUtils {
         for (PrescriptionDrugEntity d : items) {
             sb.append("<div class='card'>");
             sb.append("<div><span class='k'>ID: ").append(d.uid).append("</span>")
-                    .append("<strong>").append(escape(nz(d.shortName))).append("</strong></div>");
+                    .append("<strong>").append(escape(nz(d.short_name))).append("</strong></div>");
             sb.append("<div><span class='k'>Dates</span>")
-                    .append(escape(nz(d.startDate))).append(" → ").append(escape(nz(d.endDate))).append("</div>");
+                    .append(escape(nz(d.start_date))).append(" → ").append(escape(nz(d.end_date))).append("</div>");
             sb.append("<div><span class='k'>Schedule</span>")
-                    .append(escape(TimeTermLabels.name(d.timeTermId))).append("</div>");
+                    .append(escape(TimeTermLabels.name(d.time_term_id))).append("</div>");
             if (d.description != null) sb.append("<div><span class='k'>Description</span>").append(escape(d.description)).append("</div>");
-            if (d.doctorName != null) sb.append("<div><span class='k'>Doctor</span>").append(escape(d.doctorName)).append("</div>");
-            if (d.doctorLocation != null) sb.append("<div><span class='k'>Location</span>").append(escape(d.doctorLocation)).append("</div>");
-            sb.append("<div><span class='k'>Last received</span>").append(escape(nz(d.lastDateReceived))).append("</div>");
-            sb.append("<div><span class='k'>Received today</span>").append(d.hasReceivedToday ? "Yes" : "No").append("</div>");
+            if (d.doctor_name != null) sb.append("<div><span class='k'>Doctor</span>").append(escape(d.doctor_name)).append("</div>");
+            if (d.doctor_location != null) sb.append("<div><span class='k'>Location</span>").append(escape(d.doctor_location)).append("</div>");
+            sb.append("<div><span class='k'>Last received</span>").append(escape(nz(d.last_date_received))).append("</div>");
+            sb.append("<div><span class='k'>Received today</span>").append(d.has_received_today ? "Yes" : "No").append("</div>");
             sb.append("</div>");
         }
         sb.append("</body></html>");

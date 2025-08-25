@@ -25,10 +25,10 @@ public class AddDrugDialog {
     public static void show(Context ctx, RxViewModel vm) {
         View root = LayoutInflater.from(ctx).inflate(R.layout.dialog_add_drug, null, false);
 
-        EditText inputShortName      = root.findViewById(R.id.inputShortName);
-        EditText inputDescription    = root.findViewById(R.id.inputDescription);
-        EditText inputDoctorName     = root.findViewById(R.id.inputDoctorName);
-        EditText inputDoctorLocation = root.findViewById(R.id.inputDoctorLocation);
+        EditText input_short_name      = root.findViewById(R.id.input_short_name);
+        EditText input_description    = root.findViewById(R.id.input_description);
+        EditText input_doctor_name     = root.findViewById(R.id.input_doctor_name);
+        EditText input_doctor_location = root.findViewById(R.id.input_doctor_location);
         Spinner  spinnerTimeTerm     = root.findViewById(R.id.spinnerTimeTerm);
         Button   btnPickStart        = root.findViewById(R.id.btnPickStart);
         Button   btnPickEnd          = root.findViewById(R.id.btnPickEnd);
@@ -73,7 +73,7 @@ public class AddDrugDialog {
                 .setPositiveButton("Save", (dialog, which) -> {
                     try {
                         // Validation
-                        String name = safe(inputShortName.getText());
+                        String name = safe(input_short_name.getText());
                         if (name.isEmpty()) {
                             Toast.makeText(ctx, "Short name is required", Toast.LENGTH_LONG).show();
                             return;
@@ -87,12 +87,12 @@ public class AddDrugDialog {
 
                         vm.addDrug(
                                 name,
-                                safeOrNull(inputDescription.getText()),
+                                safeOrNull(input_description.getText()),
                                 startIso[0],
                                 endIso[0],
                                 termId,
-                                safeOrNull(inputDoctorName.getText()),
-                                safeOrNull(inputDoctorLocation.getText())
+                                safeOrNull(input_doctor_name.getText()),
+                                safeOrNull(input_doctor_location.getText())
                         );
                         Toast.makeText(ctx, "Saved successfully", Toast.LENGTH_SHORT).show();
                     } catch (IllegalArgumentException e) {

@@ -5,106 +5,134 @@ import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.UriMatcher;
 import android.database.Cursor;
+import android.database.SQLException;
 import android.net.Uri;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
 import com.example.uniproject.data.AppDb;
-
-import androidx.sqlite.db.SupportSQLiteDatabase;
+import com.example.uniproject.data.PrescriptionDrugDao;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RxProvider extends ContentProvider {
+    private static final String AUTHORITY = "com.example.uniproject.provider";
+    private static final String TABLE_NAME = "prescription_drug";
+    public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/" + TABLE_NAME);
+
     private static final int DRUGS = 1;
     private static final int DRUG_ID = 2;
-    private static final UriMatcher MATCHER = new UriMatcher(UriMatcher.NO_MATCH);
+
+    private static final UriMatcher uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
+
     static {
-        MATCHER.addURI(RxContract.AUTHORITY, "drugs", DRUGS);
-        MATCHER.addURI(RxContract.AUTHORITY, "drugs/#", DRUG_ID);
+        uriMatcher.addURI(AUTHORITY, TABLE_NAME, DRUGS);
+        uriMatcher.addURI(AUTHORITY, TABLE_NAME + "/#", DRUG_ID);
     }
 
-    @Override public boolean onCreate() { return true; }
+    private PrescriptionDrugDao drugDao;
+    private ExecutorService executorService;
 
-    private SupportSQLiteDatabase db() {
-        return AppDb.get(getContext()).getOpenHelper().getWritableDatabase();
+    @Override
+    public boolean onCreate() {
+        AppDb db = AppDb.get(getContext());
+        drugDao = db.drugDao();
+        executorService = Executors.newSingleThreadExecutor();
+        return true;
     }
 
-    @Nullable @Override
-    public Cursor query(@NonNull Uri uri, @Nullable String[] proj, @Nullable String sel,
-                        @Nullable String[] selArgs, @Nullable String order) {
-        int m = MATCHER.match(uri);
-        String table = RxContract.Drugs.TABLE;
-        String where = sel;
-        String[] args = selArgs;
+    @Nullable
+    @Override
+    public Cursor query(@NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
+                        @Nullable String[] selectionArgs, @Nullable String sortOrder) {
+        final Cursor[] cursor = new Cursor[1];
+        CountDownLatch latch = new CountDownLatch(1);
 
-        if (m == DRUG_ID) {
-            long id = ContentUris.parseId(uri);
-            where = (where == null || where.isEmpty()) ? RxContract.Drugs._ID + " = ?" : ("(" + where + ") AND " + RxContract.Drugs._ID + " = ?");
-            args = (selArgs == null) ? new String[]{ String.valueOf(id) } : concat(selArgs, String.valueOf(id));
-        } else if (m != DRUGS) {
-            throw new IllegalArgumentException("Unknown URI " + uri);
-        }
-
-        Cursor c = db().query("SELECT " + (proj == null ? "*" : join(proj)) +
-                " FROM " + table +
-                (where == null ? "" : " WHERE " + where) +
-                (order == null ? "" : " ORDER BY " + order), args);
-        if (getContext() != null) c.setNotificationUri(getContext().getContentResolver(), uri);
-        return c;
+        int match = uriMatcher.match(uri);
+        executorService.execute(() -> {
+            try {
+                if (match == DRUGS) {
+                    cursor[0] = drugDao.getAllAsCursor(); // You need to implement getAllAsCursor() in your DAO!
+                } else if (match == DRUG_ID) {
+                    int id = (int) ContentUris.parseId(uri);
+                    cursor[0] = drugDao.getByIdAsCursor(id); // Implement getByIdAsCursor(int id)
+                }
+            } finally {
+                latch.countDown();
+            }
+        });
+        try { latch.await(); } catch (InterruptedException ignored) {}
+        if (cursor[0] != null) cursor[0].setNotificationUri(getContext().getContentResolver(), uri);
+        return cursor[0];
     }
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public String getType(@NonNull Uri uri) {
-        switch (MATCHER.match(uri)) {
-            case DRUGS:  return "vnd.android.cursor.dir/vnd.uniproject.drug";
-            case DRUG_ID:return "vnd.android.cursor.item/vnd.uniproject.drug";
-            default: throw new IllegalArgumentException("Unknown URI " + uri);
+        switch (uriMatcher.match(uri)) {
+            case DRUGS:
+                return "vnd.android.cursor.dir/" + AUTHORITY + "." + TABLE_NAME;
+            case DRUG_ID:
+                return "vnd.android.cursor.item/" + AUTHORITY + "." + TABLE_NAME;
+            default:
+                throw new IllegalArgumentException("Unknown URI: " + uri);
         }
     }
 
-    @Nullable @Override
-    public Uri insert(@NonNull Uri uri, @NonNull ContentValues values) {
-        if (MATCHER.match(uri) != DRUGS) throw new IllegalArgumentException("Insert URI must be /drugs");
-        long id = db().insert(RxContract.Drugs.TABLE, 0, values);
-        if (id <= 0) return null;
-        Uri out = ContentUris.withAppendedId(RxContract.Drugs.CONTENT_URI, id);
-        notify(uri);
-        return out;
+    @Nullable
+    @Override
+    public Uri insert(@NonNull Uri uri, @Nullable ContentValues values) {
+        if (uriMatcher.match(uri) != DRUGS)
+            throw new IllegalArgumentException("Invalid URI for insert: " + uri);
+
+        final long[] id = new long[1];
+        CountDownLatch latch = new CountDownLatch(1);
+
+        executorService.execute(() -> {
+            id[0] = drugDao.insertFromContentValues(values); // Implement this method!
+            latch.countDown();
+        });
+        try { latch.await(); } catch (InterruptedException ignored) {}
+        if (id[0] != -1) {
+            getContext().getContentResolver().notifyChange(uri, null);
+            return ContentUris.withAppendedId(CONTENT_URI, id[0]);
+        }
+        throw new SQLException("Failed to insert row into " + uri);
     }
 
     @Override
-    public int delete(@NonNull Uri uri, @Nullable String sel, @Nullable String[] selArgs) {
-        int m = MATCHER.match(uri);
-        String where = sel;
-        String[] args = selArgs;
-        if (m == DRUG_ID) {
-            long id = ContentUris.parseId(uri);
-            where = (where == null || where.isEmpty()) ? RxContract.Drugs._ID + " = ?" : ("(" + where + ") AND " + RxContract.Drugs._ID + " = ?");
-            args = (selArgs == null) ? new String[]{ String.valueOf(id) } : concat(selArgs, String.valueOf(id));
-        } else if (m != DRUGS) throw new IllegalArgumentException("Unknown URI " + uri);
-        int rows = db().delete(RxContract.Drugs.TABLE, where, args);
-        if (rows > 0) notify(uri);
-        return rows;
+    public int update(@NonNull Uri uri, @Nullable ContentValues values, @Nullable String selection, @Nullable String[] selectionArgs) {
+        if (uriMatcher.match(uri) != DRUG_ID)
+            throw new IllegalArgumentException("Invalid URI for update: " + uri);
+
+        final int[] rows = new int[1];
+        int id = (int) ContentUris.parseId(uri);
+        CountDownLatch latch = new CountDownLatch(1);
+
+        executorService.execute(() -> {
+            rows[0] = drugDao.updateFromContentValues(id, values); // Implement this method!
+            latch.countDown();
+        });
+        try { latch.await(); } catch (InterruptedException ignored) {}
+        if (rows[0] > 0) getContext().getContentResolver().notifyChange(uri, null);
+        return rows[0];
     }
 
     @Override
-    public int update(@NonNull Uri uri, @NonNull ContentValues values, @Nullable String sel, @Nullable String[] selArgs) {
-        int m = MATCHER.match(uri);
-        String where = sel;
-        String[] args = selArgs;
-        if (m == DRUG_ID) {
-            long id = ContentUris.parseId(uri);
-            where = (where == null || where.isEmpty()) ? RxContract.Drugs._ID + " = ?" : ("(" + where + ") AND " + RxContract.Drugs._ID + " = ?");
-            args = (selArgs == null) ? new String[]{ String.valueOf(id) } : concat(selArgs, String.valueOf(id));
-        } else if (m != DRUGS) throw new IllegalArgumentException("Unknown URI " + uri);
-        int rows = db().update(RxContract.Drugs.TABLE, 0, values, where, args);
-        if (rows > 0) notify(uri);
-        return rows;
-    }
+    public int delete(@NonNull Uri uri, @Nullable String selection, @Nullable String[] selectionArgs) {
+        if (uriMatcher.match(uri) != DRUG_ID)
+            throw new IllegalArgumentException("Invalid URI for delete: " + uri);
 
-    private void notify(Uri uri) {
-        if (getContext() != null) getContext().getContentResolver().notifyChange(uri, null);
+        final int[] rows = new int[1];
+        int id = (int) ContentUris.parseId(uri);
+        CountDownLatch latch = new CountDownLatch(1);
+
+        executorService.execute(() -> {
+            rows[0] = drugDao.deleteById(id); // Implement this method!
+            latch.countDown();
+        });
+        try { latch.await(); } catch (InterruptedException ignored) {}
+        if (rows[0] > 0) getContext().getContentResolver().notifyChange(uri, null);
+        return rows[0];
     }
-    private static String join(String[] a){ StringBuilder b=new StringBuilder(); for(int i=0;i<a.length;i++){ if(i>0)b.append(','); b.append(a[i]); } return b.toString(); }
-    private static String[] concat(String[] a, String v){ String[] r=new String[(a==null?0:a.length)+1]; int i=0; if(a!=null){ for(String s:a) r[i++]=s; } r[i]=v; return r; }
 }

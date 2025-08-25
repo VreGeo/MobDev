@@ -14,7 +14,8 @@
         <provider
             android:name=".RxProvider"
             android:authorities="com.example.uniproject.provider"
-            android:exported="true" />
+            android:exported="true"
+            android:grantUriPermissions="true"/>
 
         <activity
             android:name=".DrugDetailActivity"

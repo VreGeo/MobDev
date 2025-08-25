@@ -12,42 +12,65 @@
 
         <!-- Short Name -->
         <EditText
-            android:id="@+id/inputShortName"
+            android:id="@+id/input_short_name"
             android:hint="@string/txt_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
         <!-- Description -->
         <EditText
-            android:id="@+id/inputDescription"
+            android:id="@+id/input_description"
             android:hint="@string/lbl_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
-
         <!-- Start Date -->
-        <Button
-            android:id="@+id/btnPickStart"
+        <LinearLayout
+            android:orientation="horizontal"
+            android:padding="16dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/start_date"/>
-        <TextView
-            android:id="@+id/txtStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="4dp"/>
+            android:gravity="center_vertical">
+            <Button
+                android:id="@+id/btnPickStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/start_date"
+                android:textSize="16sp"
+                android:minHeight="40dp"/>
+            <TextView
+                android:id="@+id/txtStart"
+                android:layout_marginStart="20dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:textSize="16sp"
+                android:textColor="#444"/>
+        </LinearLayout>
 
         <!-- End Date -->
-        <Button
-            android:id="@+id/btnPickEnd"
+        <LinearLayout
+            android:orientation="horizontal"
+            android:padding="16dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/end_date"/>
-        <TextView
-            android:id="@+id/txtEnd"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="4dp"/>
+            android:gravity="center_vertical">
 
+            <Button
+                android:id="@+id/btnPickEnd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/end_date"
+                android:textSize="16sp"
+                android:minHeight="40dp"/>
+            <TextView
+                android:id="@+id/txtEnd"
+                android:layout_marginStart="25dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:textSize="16sp"
+                android:textColor="#444"/>
+        </LinearLayout>
         <!-- Time Term Spinner -->
         <TextView
             android:layout_width="wrap_content"
@@ -61,14 +84,14 @@
 
         <!-- Doctor -->
         <EditText
-            android:id="@+id/inputDoctorName"
+            android:id="@+id/input_doctor_name"
             android:hint="@string/txt_doc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
         <!-- Doctor Location -->
         <EditText
-            android:id="@+id/inputDoctorLocation"
+            android:id="@+id/input_doctor_location"
             android:hint="Doctor Location"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>

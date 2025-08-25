@@ -36,15 +36,15 @@ public class RxPeriodicWorker extends Worker {
                 boolean changed = false;
 
                 // Έλεγχος αν πρέπει να είναι ενεργό
-                boolean isActive = isDrugActive(drug, today);
-                if (drug.isActive != isActive) {
-                    drug.isActive = isActive;
+                boolean is_active = isDrugActive(drug, today);
+                if (drug.is_active != is_active) {
+                    drug.is_active = is_active;
                     changed = true;
                 }
 
                 // Έλεγχος αν πρέπει να μηδενιστεί το "έλαβε σήμερα"
-                if (!today.equals(drug.lastDateReceived)) {
-                    drug.hasReceivedToday = false;
+                if (!today.equals(drug.last_date_received)) {
+                    drug.has_received_today = false;
                     changed = true;
                 }
 
@@ -65,8 +65,8 @@ public class RxPeriodicWorker extends Worker {
 
     // Ελέγχει αν το φάρμακο είναι "ενεργό" με βάση ημερομηνίες (και σήμερα)
     private boolean isDrugActive(PrescriptionDrugEntity drug, String today) {
-        // startDate, endDate είναι strings τύπου "yyyy-MM-dd"
-        return (drug.startDate.compareTo(today) <= 0) && (drug.endDate.compareTo(today) >= 0);
+        // start_date, end_date είναι strings τύπου "yyyy-MM-dd"
+        return (drug.start_date.compareTo(today) <= 0) && (drug.end_date.compareTo(today) >= 0);
     }
 
     private static String isoToday() {
