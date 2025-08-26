@@ -92,7 +92,7 @@
         <!-- Doctor Location -->
         <EditText
             android:id="@+id/input_doctor_location"
-            android:hint="Doctor Location"
+            android:hint="@string/location"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
     </LinearLayout>

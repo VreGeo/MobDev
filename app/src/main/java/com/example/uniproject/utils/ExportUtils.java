@@ -1,4 +1,4 @@
-package com.example.uniproject;
+package com.example.uniproject.utils;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -6,8 +6,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
 
-import com.example.uniproject.data.PrescriptionDrugEntity;
-
+import com.example.uniproject.TimeTermLabels;
+import com.example.uniproject.data.entity.PrescriptionDrugEntity;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -16,21 +16,25 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ExportUtils {
+    // Constructor:
     private ExportUtils() {}
 
+    // METHODS:
+    // ---> exportTxt: Exports drug list as .txt file in Downloads, returns Uri
     public static Uri exportTxt(Context ctx, List<PrescriptionDrugEntity> items) throws Exception {
         String name = "active_drugs_" + nowStamp() + ".txt";
         String body = buildTxt(items);
         return writeToDownloads(ctx, name, "text/plain", body);
     }
 
+    // ---> exportHtml: Exports drug list as .html file in Downloads, returns Uri
     public static Uri exportHtml(Context ctx, List<PrescriptionDrugEntity> items) throws Exception {
         String name = "active_drugs_" + nowStamp() + ".html";
         String body = buildHtml(items);
         return writeToDownloads(ctx, name, "text/html", body);
     }
 
-    // === Build content ===
+    // ---> buildTxt: Builds TXT content from drugs
     private static String buildTxt(List<PrescriptionDrugEntity> items) {
         StringBuilder sb = new StringBuilder();
         sb.append("Active Prescription Drugs (").append(nowStamp()).append(")\n\n");
@@ -48,6 +52,7 @@ public final class ExportUtils {
         return sb.toString();
     }
 
+    // ---> buildHtml: Builds HTML content from drugs
     private static String buildHtml(List<PrescriptionDrugEntity> items) {
         StringBuilder sb = new StringBuilder();
         sb.append("<!doctype html><html><head><meta charset='utf-8'>")
@@ -76,14 +81,17 @@ public final class ExportUtils {
         return sb.toString();
     }
 
-    // === Write via MediaStore (Downloads) ===
+    // ---> writeToDownloads: Writes content to Downloads folder using MediaStore
     private static Uri writeToDownloads(Context ctx, String fileName, String mime, String content) throws Exception {
         ContentValues cv = new ContentValues();
         cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
         cv.put(MediaStore.Downloads.MIME_TYPE, mime);
 
-        Uri uri = ctx.getContentResolver()
-                .insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+        Uri uri = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            uri = ctx.getContentResolver()
+                    .insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+        }
         if (uri == null) throw new IllegalStateException("Failed to create file");
 
         try (OutputStream os = ctx.getContentResolver().openOutputStream(uri)) {
@@ -94,13 +102,15 @@ public final class ExportUtils {
         return uri;
     }
 
-    // === helpers ===
+    // HELPERS:
+    // ---> nz: Returns "-" if null/empty, otherwise string
     private static String nz(String s) { return (s == null || s.trim().isEmpty()) ? "-" : s; }
 
+    // ---> nowStamp: Returns current timestamp for file naming
     private static String nowStamp() {
         return new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
     }
-
+    // ---> escape: Escapes HTML special characters
     private static String escape(String s) {
         return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
     }

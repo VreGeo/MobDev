@@ -12,13 +12,13 @@
         android:theme="@style/Theme.UniProject">
 
         <provider
-            android:name=".RxProvider"
+            android:name=".utils.RxProvider"
             android:authorities="com.example.uniproject.provider"
             android:exported="true"
             android:grantUriPermissions="true"/>
 
         <activity
-            android:name=".DrugDetailActivity"
+            android:name=".utils.DrugDetailActivity"
             android:parentActivityName=".MainActivity"/>
 
         <activity

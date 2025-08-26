@@ -21,7 +21,7 @@
             android:id="@+id/txtSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Welcome to your medication app"
+            android:text="@string/welcome"
             android:textStyle="bold"
             android:textSize="20sp"
             android:textAlignment="center"
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:padding="10dp"
                 android:paddingBottom="8dp"
-                android:text="Medication list"
+                android:text="@string/med_list"
                 android:textColor="@color/river"
                 android:textSize="25sp"
                 android:textStyle="bold" />
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginStart="21dp"
-                android:text="Content Provider" />
+                android:text="@string/cont_prov" />
         </LinearLayout>
 
 
@@ -65,7 +65,7 @@
             android:gravity="center_vertical"
             android:paddingHorizontal="8dp">
 
-            <!-- Το κείμενο -->
+
             <TextView
                 android:id="@+id/txtHint"
                 android:layout_width="0dp"
@@ -73,11 +73,11 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_note"
                 android:padding="10dp"
-                android:text="Tap on a medication to view details"
+                android:text="@string/comment"
                 android:textColor="@android:color/white"
                 android:textAlignment="center"
                 android:textSize="17sp" />
-            <!-- Το κουμπί export -->
+
             <ImageButton
                 android:id="@+id/btn_export"
                 android:layout_width="48dp"

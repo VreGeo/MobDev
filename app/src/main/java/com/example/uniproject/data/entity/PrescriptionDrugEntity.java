@@ -1,7 +1,6 @@
-package com.example.uniproject.data;
+package com.example.uniproject.data.entity;
 
 import android.content.ContentValues;
-
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
@@ -9,6 +8,7 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// --- SQLite Table ------------------------
 @Entity(
         tableName = "prescription_drug",
         foreignKeys = @ForeignKey(
@@ -19,8 +19,10 @@ import androidx.room.PrimaryKey;
         ),
         indices = {@Index("time_term_id")}
 )
+
 public class PrescriptionDrugEntity {
 
+    // FIELDS:
     @PrimaryKey(autoGenerate = true)
     public int uid;
 
@@ -57,15 +59,16 @@ public class PrescriptionDrugEntity {
     @ColumnInfo(name = "has_received_today")
     public boolean has_received_today;
 
+    // ---- Constructors -----------------------------------
     public PrescriptionDrugEntity() {}
 
     public PrescriptionDrugEntity(String short_name,
-                                  String description,
+                                  @Nullable String description,
                                   String start_date,
                                   String end_date,
                                   int time_term_id,
-                                  String doctor_name,
-                                  String doctor_location) {
+                                  @Nullable String doctor_name,
+                                  @Nullable String doctor_location) {
         this.short_name = short_name;
         this.description = description;
         this.start_date = start_date;
@@ -77,7 +80,9 @@ public class PrescriptionDrugEntity {
         this.last_date_received = null;
         this.has_received_today = false;
     }
+    // ---- End of Constructors ---------------------------
 
+    // METHODS: Creating a new PrescriptionDrugEntity Object contained in a ContentValue Object
     public static PrescriptionDrugEntity fromContentValues(ContentValues values) {
         PrescriptionDrugEntity drug = new PrescriptionDrugEntity();
         if (values.containsKey("uid"))

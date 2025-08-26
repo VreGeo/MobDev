@@ -1,6 +1,4 @@
 package com.example.uniproject;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class TimeTermLabels {
     public static String name(int id) {
@@ -17,5 +15,4 @@ public final class TimeTermLabels {
             default: return "Unknown";
         }
     }
-    private TimeTermLabels() {}
 }

@@ -1,10 +1,13 @@
-package com.example.uniproject.data;
+package com.example.uniproject.data.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+
+import com.example.uniproject.data.entity.TimeTermEntity;
+
 import java.util.List;
 
 @Dao
@@ -14,9 +17,6 @@ public interface TimeTermDao {
 
     @Query("SELECT * FROM time_term ORDER BY sort_order ASC")
     LiveData<List<TimeTermEntity>> observeAll();
-
-    @Query("SELECT * FROM time_term ORDER BY sort_order ASC")
-    List<TimeTermEntity> getAllSync();
 
     @Query("SELECT COUNT(*) FROM time_term")
     int countSync();

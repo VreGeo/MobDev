@@ -1,4 +1,4 @@
-package com.example.uniproject;
+package com.example.uniproject.utils;
 
 import android.content.ContentProvider;
 import android.content.ContentUris;
@@ -10,29 +10,29 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.example.uniproject.data.AppDb;
-import com.example.uniproject.data.PrescriptionDrugDao;
+import com.example.uniproject.data.dao.PrescriptionDrugDao;
+import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RxProvider extends ContentProvider {
+    // FIELDS:
     private static final String AUTHORITY = "com.example.uniproject.provider";
     private static final String TABLE_NAME = "prescription_drug";
     public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/" + TABLE_NAME);
-
     private static final int DRUGS = 1;
     private static final int DRUG_ID = 2;
-
     private static final UriMatcher uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
+    private PrescriptionDrugDao drugDao;
+    private ExecutorService executorService;
 
     static {
         uriMatcher.addURI(AUTHORITY, TABLE_NAME, DRUGS);
         uriMatcher.addURI(AUTHORITY, TABLE_NAME + "/#", DRUG_ID);
     }
-
-    private PrescriptionDrugDao drugDao;
-    private ExecutorService executorService;
-
+    // METHODS:
+    // ---> onCreate: Set up database and executor
     @Override
     public boolean onCreate() {
         AppDb db = AppDb.get(getContext());
@@ -41,6 +41,7 @@ public class RxProvider extends ContentProvider {
         return true;
     }
 
+    // ---> query: Get drugs or a single drug by ID, returns a Cursor
     @Nullable
     @Override
     public Cursor query(@NonNull Uri uri, @Nullable String[] projection, @Nullable String selection,
@@ -62,10 +63,11 @@ public class RxProvider extends ContentProvider {
             }
         });
         try { latch.await(); } catch (InterruptedException ignored) {}
-        if (cursor[0] != null) cursor[0].setNotificationUri(getContext().getContentResolver(), uri);
+        if (cursor[0] != null) cursor[0].setNotificationUri(Objects.requireNonNull(getContext()).getContentResolver(), uri);
         return cursor[0];
     }
 
+    // ---> getType: Returns the type of data at the given URI (single item or list)
     @Nullable
     @Override
     public String getType(@NonNull Uri uri) {
@@ -79,6 +81,7 @@ public class RxProvider extends ContentProvider {
         }
     }
 
+    // ---> insert: Inserts new drug and returns URI of inserted row
     @Nullable
     @Override
     public Uri insert(@NonNull Uri uri, @Nullable ContentValues values) {
@@ -94,12 +97,13 @@ public class RxProvider extends ContentProvider {
         });
         try { latch.await(); } catch (InterruptedException ignored) {}
         if (id[0] != -1) {
-            getContext().getContentResolver().notifyChange(uri, null);
+            Objects.requireNonNull(getContext()).getContentResolver().notifyChange(uri, null);
             return ContentUris.withAppendedId(CONTENT_URI, id[0]);
         }
         throw new SQLException("Failed to insert row into " + uri);
     }
 
+    // ---> update: Updates existing drug by ID
     @Override
     public int update(@NonNull Uri uri, @Nullable ContentValues values, @Nullable String selection, @Nullable String[] selectionArgs) {
         if (uriMatcher.match(uri) != DRUG_ID)
@@ -110,14 +114,15 @@ public class RxProvider extends ContentProvider {
         CountDownLatch latch = new CountDownLatch(1);
 
         executorService.execute(() -> {
-            rows[0] = drugDao.updateFromContentValues(id, values); // Implement this method!
+            rows[0] = drugDao.updateFromContentValues(id, values);
             latch.countDown();
         });
         try { latch.await(); } catch (InterruptedException ignored) {}
-        if (rows[0] > 0) getContext().getContentResolver().notifyChange(uri, null);
+        if (rows[0] > 0) Objects.requireNonNull(getContext()).getContentResolver().notifyChange(uri, null);
         return rows[0];
     }
 
+    // ---> delete: Deletes a drug by ID
     @Override
     public int delete(@NonNull Uri uri, @Nullable String selection, @Nullable String[] selectionArgs) {
         if (uriMatcher.match(uri) != DRUG_ID)
@@ -128,11 +133,11 @@ public class RxProvider extends ContentProvider {
         CountDownLatch latch = new CountDownLatch(1);
 
         executorService.execute(() -> {
-            rows[0] = drugDao.deleteById(id); // Implement this method!
+            rows[0] = drugDao.deleteById(id);
             latch.countDown();
         });
         try { latch.await(); } catch (InterruptedException ignored) {}
-        if (rows[0] > 0) getContext().getContentResolver().notifyChange(uri, null);
+        if (rows[0] > 0) Objects.requireNonNull(getContext()).getContentResolver().notifyChange(uri, null);
         return rows[0];
     }
 }
