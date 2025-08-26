@@ -7,11 +7,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import androidx.appcompat.app.AlertDialog;
 import android.widget.Button;
-
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
@@ -19,54 +20,68 @@ import java.util.concurrent.TimeUnit;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.net.Uri;
+import com.example.uniproject.data.entity.PrescriptionDrugEntity;
 import com.example.uniproject.ui.RxViewModel;
+import com.example.uniproject.utils.AddDrugDialog;
+import com.example.uniproject.utils.DrugAdapter;
+import com.example.uniproject.utils.ExportUtils;
+import com.example.uniproject.utils.RxProvider;
 import com.example.uniproject.work.RxPeriodicWorker;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import java.util.Calendar;
 public class MainActivity extends AppCompatActivity {
+    // FIELDS:
     private RxViewModel vm;
 
+    // METHODS:
+    // ---> onCreate: Sets up UI, background worker, and buttons
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Main Activity Layout:
         setContentView(R.layout.activity_main);
+
+        // Schedule daily background worker for maintenance
         PeriodicWorkRequest workRequest =
-                new PeriodicWorkRequest.Builder(RxPeriodicWorker.class, 1, TimeUnit.HOURS)
+                new PeriodicWorkRequest.Builder(RxPeriodicWorker.class, 1, TimeUnit.DAYS)
                         .build();
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "rx_periodic_worker",
+                ExistingPeriodicWorkPolicy.KEEP,
+                workRequest
+        );
+
+        // ViewModel for data
         vm = new ViewModelProvider(this).get(RxViewModel.class);
 
+        // List of active drugs:
         RecyclerView recycler = findViewById(R.id.recycler);
         DrugAdapter adapter = new DrugAdapter();
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(adapter);
         vm.activeDrugs.observe(this, adapter::submitList);
+
+        // Floating Action Buttons: Add and Delete drugs:
         FloatingActionButton fabAdd = findViewById(R.id.fab_add);
         FloatingActionButton fabDelete = findViewById(R.id.fab_delete);
-
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "rx_periodic_worker",
-                ExistingPeriodicWorkPolicy.KEEP, // Δεν το ξαναβάζει αν υπάρχει ήδη
-                workRequest
-        );
-
-        fabAdd.setOnClickListener(v -> {
-            AddDrugDialog.show(this, vm);
-        });
-
+        fabAdd.setOnClickListener(v -> AddDrugDialog.show(this, vm));
         fabDelete.setOnClickListener(v -> showDeleteDialog());
+
+        // Export drugs button (TXT or HTML)
         findViewById(R.id.btn_export).setOnClickListener(v -> showExportDialog());
+
+        // Button for testing Content Provider CRUD operations
         Button btnTestProvider = findViewById(R.id.btn_test_provider);
         btnTestProvider.setOnClickListener(v -> {
             try {
                 testContentProviderCRUD();
             } catch (Exception e) {
                 Toast.makeText(this, "ERR: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                e.printStackTrace();
+                Log.e("MainActivity", "ContentProvider test error", e);
             }
         });
     }
 
+    // ---> testContentProviderCRUD: Insert, query, update, and delete a drug
     private void testContentProviderCRUD() {
-        // 1. Insert ένα test φάρμακο
         ContentValues values = new ContentValues();
         values.put("short_name", "TestMed");
         values.put("description", "Test description");
@@ -78,10 +93,11 @@ public class MainActivity extends AppCompatActivity {
         values.put("is_active", true);
         values.put("has_received_today", false);
 
+        // Inserts drug via Content Provider:
         Uri insertedUri = getContentResolver().insert(RxProvider.CONTENT_URI, values);
         toast("Inserted: " + insertedUri);
 
-        // 2. Query όλα τα φάρμακα
+        // Query all drugs:
         Cursor cursor = getContentResolver().query(RxProvider.CONTENT_URI, null, null, null, null);
         if (cursor != null && cursor.moveToFirst()) {
             StringBuilder sb = new StringBuilder();
@@ -93,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
             toast("All: " + sb);
             cursor.moveToFirst();
 
-            // 3. Update το πρώτο (αν υπάρχει)
+            //Updates first drug:
             int id = cursor.getInt(cursor.getColumnIndexOrThrow("uid"));
             ContentValues updateVals = new ContentValues();
             updateVals.put("description", "Updated!");
@@ -101,7 +117,7 @@ public class MainActivity extends AppCompatActivity {
             int updated = getContentResolver().update(itemUri, updateVals, null, null);
             toast("Updated rows: " + updated);
 
-            // 4. Delete το πρώτο (αν υπάρχει)
+            // Deletes first drug:
             int deleted = getContentResolver().delete(itemUri, null, null);
             toast("Deleted rows: " + deleted);
         } else {
@@ -110,6 +126,7 @@ public class MainActivity extends AppCompatActivity {
         if (cursor != null) cursor.close();
     }
 
+    // ---> showDeleteDialog: Shows dialog for deleting a drug by ID
     private void showDeleteDialog() {
         View root = getLayoutInflater().inflate(R.layout.dialog_delete_drug, null, false);
 
@@ -139,30 +156,18 @@ public class MainActivity extends AppCompatActivity {
         dlg.show();
     }
 
-    private static long minutesUntilNext(int hh, int mm){
-        Calendar now = Calendar.getInstance();
-        Calendar next = (Calendar) now.clone();
-        next.set(Calendar.HOUR_OF_DAY, hh);
-        next.set(Calendar.MINUTE, mm);
-        next.set(Calendar.SECOND, 0);
-        next.set(Calendar.MILLISECOND, 0);
-        if (!next.after(now)) next.add(Calendar.DAY_OF_YEAR, 1);
-        long diffMs = next.getTimeInMillis() - now.getTimeInMillis();
-        return TimeUnit.MILLISECONDS.toMinutes(diffMs);
-    }
-
+    // ---> showExportDialog: Choose TXT or HTML export
     private void showExportDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("Export active medications")
                 .setItems(new CharSequence[]{"Export TXT","Export HTML"}, (d, which) -> {
                     try {
-                        java.util.List<com.example.uniproject.data.PrescriptionDrugEntity> list =
+                        java.util.List<PrescriptionDrugEntity> list =
                                 vm.activeDrugs.getValue() == null ? java.util.Collections.emptyList() : vm.activeDrugs.getValue();
                         if (list.isEmpty()) { toast("Nothing to export"); return; }
 
-                        Uri uri;
-                        if (which == 0) uri = ExportUtils.exportTxt(this, list);
-                        else            uri = ExportUtils.exportHtml(this, list);
+                        if (which == 0) ExportUtils.exportTxt(this, list);
+                        else            ExportUtils.exportHtml(this, list);
 
                         toast("Saved to Downloads");
                     } catch (Exception e) {
@@ -172,7 +177,8 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
-
+    // HELPER:
+    // ---> toast: Shows a toast message
     private void toast(String m) {
         Toast.makeText(this, m, Toast.LENGTH_SHORT).show();
     }

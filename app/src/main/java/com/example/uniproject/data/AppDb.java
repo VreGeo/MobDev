@@ -1,14 +1,17 @@
 package com.example.uniproject.data;
 
 import android.content.Context;
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
+
+import com.example.uniproject.data.dao.PrescriptionDrugDao;
+import com.example.uniproject.data.dao.TimeTermDao;
+import com.example.uniproject.data.entity.PrescriptionDrugEntity;
+import com.example.uniproject.data.entity.TimeTermEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,12 +32,14 @@ public abstract class AppDb extends RoomDatabase {
     private static volatile AppDb INSTANCE;
     private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor();
 
+    // Singleton Getter: Returns the singleton database instance, creating it if needed
     public static AppDb get(Context context) {
         if (INSTANCE == null) {
             synchronized (AppDb.class) {
                 if (INSTANCE == null) {
+                    // Creating DB called rd.db
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(), AppDb.class, "rx.db")
-                            .fallbackToDestructiveMigration()
+                            .fallbackToDestructiveMigration()   // If needed, the database will be cleared and rebuilt
                             .addCallback(new Callback() {
                                 @Override public void onCreate(@NonNull SupportSQLiteDatabase db) {
                                     super.onCreate(db);
@@ -60,8 +65,10 @@ public abstract class AppDb extends RoomDatabase {
         return INSTANCE;
     }
 
+    // Background thread executor Getter
     public static ExecutorService io() { return DB_EXECUTOR; }
 
+    // Used when DB is first created or when the TimeTerm table is empty
     public static List<TimeTermEntity> defaultTimeTerms() {
         List<TimeTermEntity> list = new ArrayList<>();
         list.add(new TimeTermEntity(1, TimeTermStatus.BEFORE_BREAKFAST, 1));

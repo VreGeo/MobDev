@@ -1,5 +1,6 @@
-package com.example.uniproject;
+package com.example.uniproject.utils;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -8,19 +9,25 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.example.uniproject.MainActivity;
+import com.example.uniproject.R;
 import com.example.uniproject.ui.RxViewModel;
 
 public class DrugDetailActivity extends AppCompatActivity {
     private RxViewModel vm;
     private int uid;
 
+    @SuppressLint("SetTextI18n")
     @Override protected void onCreate(Bundle savedInstanceState){
         super.onCreate(savedInstanceState);
+        // Drug Detail Layout:
         setContentView(R.layout.activity_drug_detail);
+
         vm = new ViewModelProvider(this).get(RxViewModel.class);
         uid = getIntent().getIntExtra("uid",-1);
         if(uid<=0){ finish(); return; }
-
+        // UI Components:
         TextView tTitle=findViewById(R.id.txtTitle);
         TextView tDesc=findViewById(R.id.txtDesc);
         TextView tDates=findViewById(R.id.txtDates);
@@ -31,7 +38,7 @@ public class DrugDetailActivity extends AppCompatActivity {
         TextView tToday=findViewById(R.id.txtToday);
         Button bRecv=findViewById(R.id.btnReceivedToday);
         Button bMaps=findViewById(R.id.btnOpenMaps);
-
+        // Observe and display drug data
         vm.drug(uid).observe(this, d -> { if(d==null) return;
             tTitle.setText(d.short_name == null ? "Medication details" : d.short_name + " details");
             ((TextView) findViewById(R.id.txtUid)).setText(String.valueOf(d.uid));
@@ -46,10 +53,12 @@ public class DrugDetailActivity extends AppCompatActivity {
             bMaps.setEnabled(d.doctor_location!=null && !d.doctor_location.trim().isEmpty());
             bMaps.setOnClickListener(v -> openMaps(d.doctor_location)); });
 
+        // Marks as received today and notifies user
         bRecv.setOnClickListener(v ->
                 vm.receivedToday(uid, rows ->
                         runOnUiThread(() -> Toast.makeText(this,"Updated successfully: "+rows,Toast.LENGTH_SHORT).show()))
         );
+        // Home button navigation:
         Button btnHome = findViewById(R.id.btnHome);
         btnHome.setOnClickListener(v -> {
             Intent i = new Intent(DrugDetailActivity.this, MainActivity.class);
@@ -59,11 +68,7 @@ public class DrugDetailActivity extends AppCompatActivity {
         });
     }
 
-    @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
-    }
+    // Open doctor location in Google Maps
     private void openMaps(String address){
         Uri uri = Uri.parse("geo:0,0?q="+Uri.encode(address));
         Intent i = new Intent(Intent.ACTION_VIEW, uri);

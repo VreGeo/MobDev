@@ -25,4 +25,9 @@
     <string name="btn_del">Delete Permanently</string>
     <string name="cancel">Cancel</string>
     <string name="export">Export Meds</string>
+    <string name="welcome">Welcome to your medication app</string>
+    <string name="med_list">Medication list</string>
+    <string name="cont_prov">Content Provider</string>
+    <string name="comment">Tap on a medication to view details</string>
+    <string name="location">Doctors Location</string>
 </resources>

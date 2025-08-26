@@ -1,4 +1,4 @@
-package com.example.uniproject.data;
+package com.example.uniproject.data.dao;
 
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -8,6 +8,9 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
+
+import com.example.uniproject.data.entity.PrescriptionDrugEntity;
+
 import java.util.List;
 
 @Dao
@@ -31,7 +34,7 @@ public interface PrescriptionDrugDao {
     int markReceivedToday(int id, String today);
 
     @Query("UPDATE prescription_drug SET is_active = CASE WHEN start_date <= :today AND end_date >= :today THEN 1 ELSE 0 END")
-    int recomputeis_active(String today);
+    int recompute_is_active(String today);
 
     @Query("UPDATE prescription_drug SET has_received_today = 0")
     int resetReceivedToday();
@@ -52,35 +55,17 @@ public interface PrescriptionDrugDao {
     Cursor getByIdAsCursor(int id);
 
 
-    // Optional: custom method to insert from ContentValues
     @Transaction
     default long insertFromContentValues(ContentValues values) {
         PrescriptionDrugEntity drug = PrescriptionDrugEntity.fromContentValues(values);
         return insert(drug);
     }
 
-    @Query("UPDATE prescription_drug SET short_name=:short_name, description=:description, start_date=:start_date, end_date=:end_date, time_term_id=:time_term_id, doctor_name=:doctor_name, doctor_location=:doctor_location, is_active=:is_active, last_date_received=:last_date_received, has_received_today=:has_received_today WHERE uid=:id")
-    int customUpdate(
-            int id,
-            String short_name,
-            String description,
-            String start_date,
-            String end_date,
-            Integer time_term_id,
-            String doctor_name,
-            String doctor_location,
-            Boolean is_active,
-            String last_date_received,
-            Boolean has_received_today
-    );
-
-
     @Transaction
     default int updateFromContentValues(int id, ContentValues values) {
         PrescriptionDrugEntity drug = getByIdSync(id);
-        if (drug == null) return 0; // Not found
-
-        // Now update fields from values (check each possible key)
+        if (drug == null) return 0;
+        // Updates fields from values
         if (values.containsKey("short_name"))
             drug.short_name = values.getAsString("short_name");
         if (values.containsKey("description"))
