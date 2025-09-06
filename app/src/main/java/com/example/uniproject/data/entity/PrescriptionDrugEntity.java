@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -60,6 +61,7 @@ public class PrescriptionDrugEntity {
     public boolean has_received_today;
 
     // ---- Constructors -----------------------------------
+    @Ignore
     public PrescriptionDrugEntity() {}
 
     public PrescriptionDrugEntity(String short_name,

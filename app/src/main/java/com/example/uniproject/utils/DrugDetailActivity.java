@@ -9,7 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
-
+import com.example.uniproject.data.TimeTermStatus;
 import com.example.uniproject.MainActivity;
 import com.example.uniproject.R;
 import com.example.uniproject.ui.RxViewModel;
@@ -45,7 +45,11 @@ public class DrugDetailActivity extends AppCompatActivity {
             ((TextView) findViewById(R.id.txtMedName)).setText(d.short_name == null ? "-" : d.short_name);
             tDesc.setText(d.description==null? "-" : d.description);
             tDates.setText(d.start_date+" → "+d.end_date);
-            tTime.setText("time_term_id: "+d.time_term_id);
+            tTime.setText(
+                    TimeTermStatus.values()[d.time_term_id - 1]
+                            .name()
+                            .replace("_", " ")   // underscores to space
+            );
             tDoc.setText(d.doctor_name==null? "-" : d.doctor_name);
             tLoc.setText(d.doctor_location==null? "-" : d.doctor_location);
             tLast.setText(d.last_date_received==null? "-" : d.last_date_received);
