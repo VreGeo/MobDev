@@ -135,7 +135,7 @@ public class AddDrugDialog {
         labels.clear();
         for (TimeTermEntity t : src) {
             ids.add(t.id);
-            labels.add(t.id + " · " + t.name);
+            labels.add(t.id + " · " + timeTermUI(String.valueOf(t.name)));
         }
         adapter.notifyDataSetChanged();
     }
@@ -153,4 +153,20 @@ public class AddDrugDialog {
 
     // ---> StringTarget: Functional interface for setting picked date strings
     private interface StringTarget { void set(String s); }
+
+    // ---> timeTermUI: Remove from time term in UI the underscore
+    public static String timeTermUI(String raw) {
+        if (raw == null) return "";
+        String s = raw.replace('_', ' ')
+                .replace('-', ' ');
+        String[] parts = s.trim().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            sb.append(Character.toUpperCase(p.charAt(0)))
+                    .append(p.substring(1))
+                    .append(' ');
+        }
+        return sb.toString().trim();
+    }
 }

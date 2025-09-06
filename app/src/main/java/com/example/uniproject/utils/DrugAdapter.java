@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.uniproject.R;
-import com.example.uniproject.TimeTermLabels;
+import com.example.uniproject.data.TimeTermStatus;
 import com.example.uniproject.data.entity.PrescriptionDrugEntity;
 import java.util.Objects;
 
@@ -59,7 +59,7 @@ public class DrugAdapter extends ListAdapter<PrescriptionDrugEntity, DrugAdapter
         void bind(PrescriptionDrugEntity item) {
             idPill.setText("ID: " + item.uid);
             title.setText(item.short_name == null || item.short_name.isEmpty() ? "Medication Name" : item.short_name);
-            pillSchedule.setText(TimeTermLabels.name(item.time_term_id));
+            pillSchedule.setText(TimeTermStatus.values()[item.time_term_id - 1].name());
             dates.setText(item.start_date + " → " + item.end_date);
 
             if (subtitle != null) {

@@ -53,7 +53,7 @@ public class RxProvider extends ContentProvider {
         executorService.execute(() -> {
             try {
                 if (match == DRUGS) {
-                    cursor[0] = drugDao.getAllAsCursor(); // You need to implement getAllAsCursor() in your DAO!
+                    cursor[0] = drugDao.getAllAsCursor();
                 } else if (match == DRUG_ID) {
                     int id = (int) ContentUris.parseId(uri);
                     cursor[0] = drugDao.getByIdAsCursor(id); // Implement getByIdAsCursor(int id)
@@ -92,7 +92,7 @@ public class RxProvider extends ContentProvider {
         CountDownLatch latch = new CountDownLatch(1);
 
         executorService.execute(() -> {
-            id[0] = drugDao.insertFromContentValues(values); // Implement this method!
+            id[0] = drugDao.insertFromContentValues(values);
             latch.countDown();
         });
         try { latch.await(); } catch (InterruptedException ignored) {}

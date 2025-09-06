@@ -5,8 +5,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
-
-import com.example.uniproject.TimeTermLabels;
+import com.example.uniproject.data.TimeTermStatus;
 import com.example.uniproject.data.entity.PrescriptionDrugEntity;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -42,7 +41,7 @@ public final class ExportUtils {
             sb.append("#").append(d.uid).append(" · ").append(nz(d.short_name)).append("\n");
             sb.append("  Description : ").append(nz(d.description)).append("\n");
             sb.append("  Dates       : ").append(nz(d.start_date)).append(" → ").append(nz(d.end_date)).append("\n");
-            sb.append("  Time term   : ").append(TimeTermLabels.name(d.time_term_id)).append("\n");
+            sb.append("  Time term   : ").append(TimeTermStatus.values()[d.time_term_id - 1].name()).append("\n");
             sb.append("  Doctor      : ").append(nz(d.doctor_name)).append("\n");
             sb.append("  Location    : ").append(nz(d.doctor_location)).append("\n");
             sb.append("  Last taken  : ").append(nz(d.last_date_received)).append("\n");
@@ -69,7 +68,7 @@ public final class ExportUtils {
             sb.append("<div><span class='k'>Dates</span>")
                     .append(escape(nz(d.start_date))).append(" → ").append(escape(nz(d.end_date))).append("</div>");
             sb.append("<div><span class='k'>Schedule</span>")
-                    .append(escape(TimeTermLabels.name(d.time_term_id))).append("</div>");
+                    .append(escape(TimeTermStatus.values()[d.time_term_id - 1].name())).append("</div>");
             if (d.description != null) sb.append("<div><span class='k'>Description</span>").append(escape(d.description)).append("</div>");
             if (d.doctor_name != null) sb.append("<div><span class='k'>Doctor</span>").append(escape(d.doctor_name)).append("</div>");
             if (d.doctor_location != null) sb.append("<div><span class='k'>Location</span>").append(escape(d.doctor_location)).append("</div>");
