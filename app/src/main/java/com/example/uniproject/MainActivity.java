@@ -7,13 +7,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import androidx.appcompat.app.AlertDialog;
 import android.widget.Button;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import java.util.concurrent.TimeUnit;
@@ -43,11 +43,19 @@ public class MainActivity extends AppCompatActivity {
         PeriodicWorkRequest workRequest =
                 new PeriodicWorkRequest.Builder(RxPeriodicWorker.class, 1, TimeUnit.DAYS)
                         .build();
+
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
                 "rx_periodic_worker",
                 ExistingPeriodicWorkPolicy.KEEP,
                 workRequest
         );
+
+        // Run immediate reset once at app startup
+        OneTimeWorkRequest immediateReset =
+                new OneTimeWorkRequest.Builder(RxPeriodicWorker.class).build();
+
+        WorkManager.getInstance(this).enqueue(immediateReset);
+
 
         // ViewModel for data
         vm = new ViewModelProvider(this).get(RxViewModel.class);

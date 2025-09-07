@@ -5,8 +5,8 @@ import androidx.annotation.NonNull;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import com.example.uniproject.data.AppDb;
+import com.example.uniproject.data.dao.PrescriptionDrugDao;
 import com.example.uniproject.data.entity.PrescriptionDrugEntity;
-import com.example.uniproject.data.RxRepository;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -18,7 +18,6 @@ public class RxPeriodicWorker extends Worker {
         super(context, params);
     }
 
-
     // METHODS:
     // --> doWork: Runs periodically in the background performing maintenance on prescription drugs data
     @NonNull
@@ -26,11 +25,8 @@ public class RxPeriodicWorker extends Worker {
     public Result doWork() {
         try {
             String today = isoToday();
-            RxRepository repository = new RxRepository(AppDb.get(getApplicationContext()));
-            repository.resetReceivedTodaySync();    // Resets all "has_received_today" flags for all drugs to false
-
-            List<PrescriptionDrugEntity> drugs = AppDb.get(getApplicationContext())
-                    .drugDao().getAllSync();
+            PrescriptionDrugDao dao = AppDb.get(getApplicationContext()).drugDao();
+            List<PrescriptionDrugEntity> drugs = dao.getAllSync();
 
             for (PrescriptionDrugEntity drug : drugs) {
                 boolean changed = false;
@@ -44,13 +40,15 @@ public class RxPeriodicWorker extends Worker {
 
                 // Check if "received today" should be reset
                 if (!today.equals(drug.last_date_received)) {
-                    drug.has_received_today = false;
-                    changed = true;
+                    if (drug.has_received_today) {
+                        drug.has_received_today = false;
+                        changed = true;
+                    }
                 }
 
                 // Update if needed
                 if (changed) {
-                    AppDb.get(getApplicationContext()).drugDao().update(drug);
+                    dao.update(drug);
                 }
             }
 
